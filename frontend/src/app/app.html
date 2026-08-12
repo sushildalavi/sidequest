@@ -2,9 +2,9 @@
   <header class="topbar">
     <div class="topbar__copy">
       <p class="eyebrow">Sidequest local discovery</p>
-      <h1>Choose a place with actual geography behind it.</h1>
+      <h1>Find places with real geography behind them.</h1>
       <p class="lede">
-        Leaflet-powered maps, browser geolocation, and recommendation cards that are anchored in real coordinates instead of decorative placeholders.
+        Leaflet-powered maps, browser geolocation, and recommendations grounded in real coordinates instead of decorative filler.
       </p>
     </div>
 
@@ -25,7 +25,7 @@
       <span>Search places</span>
       <input
         type="search"
-        placeholder="Coffee, sunset, ramen, museum..."
+        placeholder="Coffee, ramen, parks, museums..."
         [ngModel]="query()"
         (ngModelChange)="query.set($event)"
       />
@@ -68,7 +68,7 @@
         <div class="panel__heading">
           <div>
             <p class="panel__eyebrow">Live map</p>
-            <h2>Real coordinates, real browsing, no fake map art.</h2>
+            <h2>Real coordinates, no fake map art.</h2>
           </div>
           <span>{{ places().length }} places</span>
         </div>
@@ -98,7 +98,7 @@
         </div>
 
         <p class="panel-note">
-          Map tiles are served from OpenStreetMap. Browser geolocation is only used when you choose it, and route overlays are drawn from the real place coordinates in this dataset.
+          OpenStreetMap tiles power the map. Browser geolocation is only used when you choose it, and route overlays are drawn from the live place coordinates in this dataset.
         </p>
       </article>
 
@@ -106,14 +106,14 @@
         <div class="panel__heading">
           <div>
             <p class="panel__eyebrow">Places</p>
-            <h2>Sorted by fit, with distance when you allow location.</h2>
+            <h2>Sorted by fit, with distance when location is enabled.</h2>
           </div>
           <span>{{ savedPlaces().length }} saved</span>
         </div>
 
         <div class="cards">
           @if (loading()) {
-            <div class="cards__empty">Loading the catalog...</div>
+            <div class="cards__empty">Loading places...</div>
           } @else if (placesForDisplay().length === 0) {
             <div class="cards__empty">Try clearing a filter or search term.</div>
           } @else {

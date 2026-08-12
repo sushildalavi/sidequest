@@ -18,6 +18,6 @@ describe('App', () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Choose a place with actual geography behind it');
+    expect(compiled.querySelector('h1')?.textContent).toContain('Find places with real geography behind them');
   });
 });
