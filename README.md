@@ -2,7 +2,7 @@
 
 Sidequest is a map-first local discovery and trip-planning app. It helps people browse places, save favorites, and stitch those places into lightweight plans without making the experience feel like homework.
 
-The repo ships as a Spring Boot backend and Angular frontend with seeded demo data, a real Leaflet map, browser tests, and a CI workflow that keeps the main branch honest.
+The repo ships as a Spring Boot backend and Angular frontend with a real Leaflet map, browser tests, and a CI workflow that keeps the main branch honest.
 
 ## At a glance
 
@@ -47,7 +47,6 @@ sequenceDiagram
 ## What’s included
 
 - A real place catalog instead of placeholder content
-- Demo saved places and trip plans
 - A Leaflet-powered map experience
 - A compact API for browsing, saving, and planning
 - OpenAPI contract and repo-level CI
@@ -111,15 +110,7 @@ Core endpoints:
 - `GET /api/v1/plans`
 - `POST /api/v1/plans`
 
-The saved-place and plan routes use `X-Profile-Key`. If you omit it, the app falls back to the demo profile.
-
-## Demo data
-
-The startup seed keeps the app feeling alive on first load.
-
-- 48 seeded places
-- 8 saved demo places
-- 5 demo trip plans
+The saved-place and plan routes use `X-Profile-Key`. If you omit it, the app falls back to the default profile.
 
 ## Quality bar
 
