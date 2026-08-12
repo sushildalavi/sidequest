@@ -18,6 +18,7 @@ That means:
 - enough seeded places to explore without empty states everywhere
 - clear cards, filters, and geography
 - a demo profile that works out of the box
+- copy that sounds like a product, not scaffolding
 
 ## What the repo is optimized for
 

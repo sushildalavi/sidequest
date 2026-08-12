@@ -51,7 +51,16 @@ sequenceDiagram
 - A Leaflet-powered map experience
 - A compact API for browsing, saving, and planning
 - OpenAPI contract and repo-level CI
-- Dependabot guardrails so incompatible upgrades do not keep landing in the frontend
+- Compatibility guardrails so incompatible upgrades do not slip into the frontend
+
+## Maintenance and support
+
+This repository is kept intentionally small, so it stays easy to review and easy to trust.
+
+- Run the backend and frontend checks before merging anything substantial.
+- Keep behavior changes paired with documentation updates.
+- Use short, specific commits.
+- Treat the protected main branch as the release line.
 
 ## Quick start
 
@@ -127,9 +136,5 @@ The project is meant to stay easy to trust:
 
 - main is protected in GitHub
 - CI runs the backend and frontend checks
-- dependency updates are constrained to what the frontend stack can actually support
-- docs are written to explain the product, not the repo mechanics
-
-## Contribution mindset
-
-Keep changes small, make the docs readable, and prefer concrete behavior over vague polish. If the app grows, update the words and the wiring together so the repo still feels cohesive.
+- dependency updates stay within what the frontend stack can actually support
+- docs explain the product clearly and stay close to the current behavior
