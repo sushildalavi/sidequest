@@ -4,7 +4,7 @@ import { map, Observable } from 'rxjs';
 
 import { CreatePlanRequest, Place, PlaceCategory, SavedPlace, TripPlan } from './sidequest-api.types';
 
-const API_BASE_URL = 'http://localhost:8080/api/v1';
+const API_BASE_URL = '/api/v1';
 const PROFILE_HEADER = new HttpHeaders({ 'X-Profile-Key': 'demo' });
 
 @Injectable({ providedIn: 'root' })
