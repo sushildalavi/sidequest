@@ -4,6 +4,15 @@ Sidequest is organized as a modular monolith.
 
 The backend owns the discovery, saving, and planning flows. The frontend is a standalone Angular app that talks to the backend over JSON APIs.
 
+```mermaid
+flowchart LR
+  browser["Angular dashboard"] --> proxy["Angular dev proxy"]
+  proxy --> api["Spring Boot API"]
+  api --> db["H2 or Postgres"]
+  api --> cache["Redis"]
+  api --> seed["Seeded place catalog"]
+```
+
 ## Local stack
 
 - Angular frontend on `http://localhost:4200`
