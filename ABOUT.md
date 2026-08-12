@@ -1,20 +1,30 @@
 # About Sidequest
 
-Sidequest is a neighborhood-first discovery app. It helps users browse places, save spots worth revisiting, and assemble quick trip plans without turning the experience into a heavyweight itinerary builder.
+Sidequest is a polished local discovery and trip-planning experience built for people who want to find places fast, save the good ones, and assemble a simple route without losing momentum.
 
-## Product intent
+It is intentionally lightweight in the right places and opinionated in the right places:
 
-- Keep discovery fast and visual.
-- Make saved places feel lightweight and easy to recover.
-- Make trip planning feel playful without losing structure.
-- Show enough seeded data that the app feels alive on first load.
+- lightweight for browsing and saving
+- opinionated about layout, map usage, and seeded demo data
+- practical about the local development stack
 
-## Design principles
+## Product feel
 
-- Useful over decorative.
-- Clear hierarchy over visual noise.
-- Real map interactions over fake map screenshots.
-- Small, reviewable changes over sprawling rewrites.
+The goal is to make the app feel alive on first open.
+
+That means:
+
+- a real map, not a fake screenshot
+- enough seeded places to explore without empty states everywhere
+- clear cards, filters, and geography
+- a demo profile that works out of the box
+
+## What the repo is optimized for
+
+- fast local iteration
+- clear backend and frontend boundaries
+- useful automated checks
+- documentation that reads like a product brief, not a changelog
 
 ## Current demo shape
 
@@ -26,13 +36,10 @@ Sidequest is a neighborhood-first discovery app. It helps users browse places, s
 
 - Backend: Spring Boot
 - Frontend: Angular
-- Map rendering: Leaflet
+- Map layer: Leaflet
 - Local database: H2 by default
 - Optional local services: Postgres/PostGIS and Redis through Docker Compose
 
-## Where to look next
+## Short version
 
-- [README.md](./README.md)
-- [docs/architecture.md](./docs/architecture.md)
-- [docs/api.md](./docs/api.md)
-- [docs/runbook.md](./docs/runbook.md)
+Sidequest is trying to feel like a real product that just happens to be in a repo, not a repo that is trying to pretend it is a product.

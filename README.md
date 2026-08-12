@@ -1,15 +1,57 @@
 # Sidequest
 
-Sidequest is a local discovery and trip-planning product for exploring places, saving favorites, and assembling lightweight itineraries. The repo contains a Spring Boot backend, an Angular frontend, API contracts, and supporting docs so the whole stack can be run, tested, and reviewed from one checkout.
+Sidequest is a map-first local discovery and trip-planning app. It helps people browse places, save favorites, and stitch those places into lightweight plans without making the experience feel like homework.
 
-## What ships in this repo
+The repo ships as a Spring Boot backend and Angular frontend with seeded demo data, a real Leaflet map, browser tests, and a CI workflow that keeps the main branch honest.
 
-- a real place catalog with seeded demo data
-- save and unsave flows for a demo profile
-- trip plan creation and listing
-- a Leaflet-based map experience in the frontend
-- local API and UI tests
-- Docker Compose support for Postgres/PostGIS and Redis when you want a fuller local stack
+## At a glance
+
+| Area | What it does |
+| --- | --- |
+| Discovery | Browse a seeded catalog of places with ratings, categories, neighborhoods, and live map placement |
+| Saving | Save and unsave places per profile |
+| Planning | Build simple trip plans from selected places |
+| Map UI | Explore the catalog visually with Leaflet and geographic context |
+| Quality | Backend tests, frontend tests, frontend build, and GitHub Actions CI |
+
+## How the app fits together
+
+```mermaid
+flowchart LR
+  user["Person browsing Sidequest"] --> ui["Angular frontend"]
+  ui --> map["Leaflet map + place cards"]
+  ui --> api["Spring Boot JSON API"]
+  api --> catalog["Seeded place catalog"]
+  api --> saved["Saved places"]
+  api --> plans["Trip plans"]
+  api --> db["H2 locally or Postgres in a fuller stack"]
+  api --> ai["OpenAI-powered recommendations"]
+```
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant U as User
+  participant F as Frontend
+  participant A as API
+  participant S as Services
+
+  U->>F: Open the app
+  F->>A: Load places
+  A->>S: Read catalog + seed state
+  S-->>A: Places, saved items, plans
+  A-->>F: JSON payloads
+  F-->>U: Render map, cards, and summary state
+```
+
+## What’s included
+
+- A real place catalog instead of placeholder content
+- Demo saved places and trip plans
+- A Leaflet-powered map experience
+- A compact API for browsing, saving, and planning
+- OpenAPI contract and repo-level CI
+- Dependabot guardrails so incompatible upgrades do not keep landing in the frontend
 
 ## Quick start
 
@@ -18,22 +60,22 @@ npm install
 npm run backend:run
 ```
 
-In a second terminal:
+In another terminal:
 
 ```bash
 npm run frontend:serve
 ```
 
-Then open the app at `http://localhost:4200`.
+Then open `http://localhost:4200`.
 
 ## Useful commands
 
-- `npm run backend:test` runs the Spring Boot test suite
-- `npm run frontend:test` runs the Angular test suite
-- `npm run frontend:build` verifies the production frontend bundle
-- `npm run check` runs both backend and frontend tests
-- `./scripts/dev.sh` starts backend and frontend together
-- `./scripts/verify.sh` runs the full local verification loop
+- `npm run backend:test`
+- `npm run frontend:test`
+- `npm run frontend:build`
+- `npm run check`
+- `./scripts/dev.sh`
+- `./scripts/verify.sh`
 
 ## Configuration
 
@@ -46,8 +88,6 @@ Common settings:
 - `SPRING_DATASOURCE_URL`
 - `SPRING_DATASOURCE_USERNAME`
 - `SPRING_DATASOURCE_PASSWORD`
-
-See `.env.example` for the expected shape.
 
 ## API surface
 
@@ -62,30 +102,34 @@ Core endpoints:
 - `GET /api/v1/plans`
 - `POST /api/v1/plans`
 
-Saved-place and plan routes use the `X-Profile-Key` header, which defaults to the demo profile when omitted.
+The saved-place and plan routes use `X-Profile-Key`. If you omit it, the app falls back to the demo profile.
 
-## Local data
+## Demo data
 
-The backend seeds a large demo catalog on startup so the app feels populated immediately.
+The startup seed keeps the app feeling alive on first load.
 
-Current seeded demo shape:
-
-- 48 places
-- 8 saved places
-- 5 trip plans
+- 48 seeded places
+- 8 saved demo places
+- 5 demo trip plans
 
 ## Repository layout
 
-- `backend/` Spring Boot API, persistence, demo data seeding, and tests
-- `frontend/` Angular app, map UI, and browser-facing tests
-- `contracts/` OpenAPI contract
+- `backend/` Spring Boot API, persistence, demo seeding, and tests
+- `frontend/` Angular UI, Leaflet map, and browser tests
+- `contracts/` API contract
 - `docs/` architecture, API, and runbook notes
 - `infra/` local service definitions
 - `scripts/` helper scripts
 
-## Production hygiene
+## Quality bar
 
-- `main` is the default delivery branch.
-- Keep commits small and descriptive.
-- Run the backend and frontend tests before pushing.
-- Prefer updating docs alongside code so the repo stays self-explanatory.
+The project is meant to stay easy to trust:
+
+- main is protected in GitHub
+- CI runs the backend and frontend checks
+- dependency updates are constrained to what the frontend stack can actually support
+- docs are written to explain the product, not the repo mechanics
+
+## Contribution mindset
+
+Keep changes small, make the docs readable, and prefer concrete behavior over vague polish. If the app grows, update the words and the wiring together so the repo still feels cohesive.
