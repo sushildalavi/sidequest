@@ -1,49 +1,28 @@
 <div class="app-shell">
-  <section class="hero">
-    <div class="hero-copy">
+  <header class="topbar">
+    <div class="topbar__copy">
       <p class="eyebrow">Sidequest local discovery</p>
-      <h1>Find a good day out before the day gets away from you.</h1>
+      <h1>Choose a place with actual geography behind it.</h1>
       <p class="lede">
-        Search places, save the ones that feel right, and stitch them into a simple plan without leaving the page.
+        Leaflet-powered maps, browser geolocation, and recommendation cards that are anchored in real coordinates instead of decorative placeholders.
       </p>
-
-      <div class="hero-stats">
-        <article>
-          <strong>{{ places().length }}</strong>
-          <span>places loaded</span>
-        </article>
-        <article>
-          <strong>{{ savedPlaces().length }}</strong>
-          <span>saved</span>
-        </article>
-        <article>
-          <strong>{{ plans().length }}</strong>
-          <span>plans</span>
-        </article>
-      </div>
     </div>
 
-    <div class="hero-visual">
-      <div class="orb orb-a"></div>
-      <div class="orb orb-b"></div>
-      <div class="orb orb-c"></div>
-      <div class="visual-card">
-        <div class="visual-card__top">
-          <span>Tonight's mood</span>
-          <strong>Slow, scenic, and a little spontaneous</strong>
-        </div>
-        <ul>
-          <li>Filtered by live local data</li>
-          <li>Saved items stay visible as you browse</li>
-          <li>Plans can be created from selected stops</li>
-        </ul>
+    <div class="topbar__actions">
+      <div class="status-chip">
+        <span>Location</span>
+        <strong>{{ locationSummary() }}</strong>
       </div>
+
+      <button type="button" class="secondary-button" [disabled]="locationStatus() === 'requesting'" (click)="locateMe()">
+        {{ locationStatus() === 'requesting' ? 'Locating…' : 'Use my location' }}
+      </button>
     </div>
-  </section>
+  </header>
 
   <section class="toolbar">
     <label class="search">
-      <span>Search</span>
+      <span>Search places</span>
       <input
         type="search"
         placeholder="Coffee, sunset, ramen, museum..."
@@ -88,58 +67,61 @@
       <article class="panel panel--map">
         <div class="panel__heading">
           <div>
-            <p class="panel__eyebrow">Neighborhood map</p>
-            <h2>Roughly where the day lives.</h2>
+            <p class="panel__eyebrow">Live map</p>
+            <h2>Real coordinates, real browsing, no fake map art.</h2>
           </div>
-          <span>{{ selectedPlaces().length }} selected</span>
+          <span>{{ places().length }} places</span>
         </div>
 
-        <div class="map-surface">
-          <div class="grid"></div>
-          <div class="route route-one"></div>
-          <div class="route route-two"></div>
-
-          @if (loading()) {
-            <div class="map-surface__empty">Loading places...</div>
-          } @else if (places().length === 0) {
-            <div class="map-surface__empty">No places match the current filters.</div>
-          } @else {
-            @for (place of places(); track place.id) {
-              <button
-                type="button"
-                class="marker"
-                [class.marker--saved]="savedPlaceIds().has(place.id)"
-                [class.marker--selected]="isSelected(place)"
-                [style.left]="markerStyle(place)['left']"
-                [style.top]="markerStyle(place)['top']"
-                (click)="activePlaceId.set(place.id)"
-              >
-                <span>{{ place.name }}</span>
-              </button>
-            }
-          }
+        <div class="map-shell">
+          <div #mapHost class="leaflet-map" aria-label="Interactive map of nearby places"></div>
+          <div class="map-shell__overlay">
+            <div class="overlay-card">
+              <span>Selected route</span>
+              <strong>{{ selectedPlaces().length }} stops</strong>
+            </div>
+            <div class="overlay-card">
+              <span>Nearest match</span>
+              <strong>
+                @if (nearestPlace()) {
+                  {{ nearestPlace()!.name }}
+                } @else {
+                  Waiting for results
+                }
+              </strong>
+            </div>
+            <div class="overlay-card">
+              <span>Source</span>
+              <strong>OpenStreetMap + Leaflet</strong>
+            </div>
+          </div>
         </div>
+
+        <p class="panel-note">
+          Map tiles are served from OpenStreetMap. Browser geolocation is only used when you choose it, and route overlays are drawn from the real place coordinates in this dataset.
+        </p>
       </article>
 
       <article class="panel">
         <div class="panel__heading">
           <div>
             <p class="panel__eyebrow">Places</p>
-            <h2>Pick something that fits the energy.</h2>
+            <h2>Sorted by fit, with distance when you allow location.</h2>
           </div>
+          <span>{{ savedPlaces().length }} saved</span>
         </div>
 
         <div class="cards">
           @if (loading()) {
             <div class="cards__empty">Loading the catalog...</div>
-          } @else if (places().length === 0) {
+          } @else if (placesForDisplay().length === 0) {
             <div class="cards__empty">Try clearing a filter or search term.</div>
           } @else {
-            @for (place of places(); track place.id) {
+            @for (place of placesForDisplay(); track place.id) {
               <article
                 class="place-card"
                 [class.is-active]="activePlaceId() === place.id"
-                (click)="activePlaceId.set(place.id)"
+                (click)="focusPlace(place)"
               >
                 <div class="place-card__top">
                   <div>
@@ -164,11 +146,14 @@
                   <span>Rating {{ place.rating }}</span>
                   <span>{{ place.priceTier === 1 ? '$' : place.priceTier === 2 ? '$$' : '$$$' }}</span>
                   <span>{{ place.openNow ? 'Open now' : 'Closed' }}</span>
+                  @if (distanceLabel(place)) {
+                    <span>{{ distanceLabel(place) }}</span>
+                  }
                 </div>
 
                 <div class="place-card__footer">
                   <button type="button" class="ghost-button" (click)="$event.stopPropagation(); toggleSelection(place)">
-                    {{ isSelected(place) ? 'Remove from plan' : 'Add to plan' }}
+                    {{ isSelected(place) ? 'Remove from route' : 'Add to route' }}
                   </button>
                   <span>{{ place.latitude.toFixed(3) }}, {{ place.longitude.toFixed(3) }}</span>
                 </div>
@@ -207,6 +192,10 @@
             <dt>Status</dt>
             <dd>{{ place.openNow ? 'Open now' : 'Closed right now' }}</dd>
           </div>
+          <div>
+            <dt>Distance</dt>
+            <dd>{{ distanceLabel(place) || 'Enable location to see distance' }}</dd>
+          </div>
         </dl>
 
         <button type="button" class="primary-button" (click)="toggleSaved(place)">
@@ -218,7 +207,7 @@
         <div class="panel__heading">
           <div>
             <p class="panel__eyebrow">Planner</p>
-            <h2>Turn selections into a route.</h2>
+            <h2>Turn a shortlist into a route.</h2>
           </div>
         </div>
 
@@ -256,11 +245,7 @@
         } @else {
           <div class="recommendation-list">
             @for (recommendation of recommendations(); track recommendation.placeId) {
-              <button
-                type="button"
-                class="recommendation-card"
-                (click)="activePlaceId.set(recommendation.placeId)"
-              >
+              <button type="button" class="recommendation-card" (click)="focusPlace(recommendation.place)">
                 <div class="recommendation-card__top">
                   <div>
                     <p>{{ recommendation.place.category }}</p>
@@ -277,6 +262,22 @@
             }
           </div>
         }
+      </article>
+
+      <article class="panel">
+        <div class="panel__heading">
+          <div>
+            <p class="panel__eyebrow">Research notes</p>
+            <h2>What makes this trustworthy.</h2>
+          </div>
+        </div>
+
+        <ul class="note-list">
+          <li>Interactive map rendered with Leaflet and OpenStreetMap tiles.</li>
+          <li>Your live location is optional and only used in-browser.</li>
+          <li>Distances and route lines come from the actual place coordinates.</li>
+          <li>Recommendations are constrained to the place catalog and ranked against the current filters.</li>
+        </ul>
       </article>
 
       <article class="panel">
