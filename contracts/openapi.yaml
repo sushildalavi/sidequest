@@ -1,0 +1,58 @@
+openapi: 3.1.0
+info:
+  title: Sidequest API
+  version: 0.1.0
+servers:
+  - url: http://localhost:8080
+paths:
+  /api/v1/health:
+    get:
+      responses:
+        "200":
+          description: Service health
+  /api/v1/places:
+    get:
+      responses:
+        "200":
+          description: List places
+  /api/v1/places/{placeId}:
+    get:
+      parameters:
+        - name: placeId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Place details
+  /api/v1/saved/{placeId}:
+    put:
+      parameters:
+        - name: placeId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Saved
+    delete:
+      parameters:
+        - name: placeId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Unsaved
+  /api/v1/plans:
+    post:
+      responses:
+        "201":
+          description: Plan created
+    get:
+      responses:
+        "200":
+          description: Plans list
