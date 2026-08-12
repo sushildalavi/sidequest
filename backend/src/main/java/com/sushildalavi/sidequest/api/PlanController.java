@@ -30,10 +30,7 @@ public class PlanController {
 
     @GetMapping
     public List<TripPlanResponse> listPlans(@RequestHeader(name = "X-Profile-Key", required = false) String profileKey) {
-        String effectiveProfileKey = profileKey == null || profileKey.isBlank() ? DEMO_PROFILE : profileKey;
-        return tripPlanningService.listPlans(effectiveProfileKey).stream()
-                .map(TripPlanResponse::from)
-                .toList();
+        return tripPlanningService.listPlans(profileKey == null || profileKey.isBlank() ? DEMO_PROFILE : profileKey);
     }
 
     @PostMapping
@@ -42,8 +39,7 @@ public class PlanController {
             @RequestHeader(name = "X-Profile-Key", required = false) String profileKey) {
         String effectiveProfileKey = profileKey == null || profileKey.isBlank() ? DEMO_PROFILE : profileKey;
         List<UUID> placeIds = request.placeIds() == null ? List.of() : request.placeIds();
-        TripPlanResponse response = TripPlanResponse.from(
-                tripPlanningService.createPlan(effectiveProfileKey, request.title(), request.notes(), placeIds));
+        TripPlanResponse response = tripPlanningService.createPlan(effectiveProfileKey, request.title(), request.notes(), placeIds);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 }

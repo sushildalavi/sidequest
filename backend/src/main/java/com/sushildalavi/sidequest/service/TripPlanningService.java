@@ -4,6 +4,8 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
+import com.sushildalavi.sidequest.api.dto.SavedPlaceResponse;
+import com.sushildalavi.sidequest.api.dto.TripPlanResponse;
 import com.sushildalavi.sidequest.domain.Place;
 import com.sushildalavi.sidequest.domain.SavedPlace;
 import com.sushildalavi.sidequest.domain.TripPlan;
@@ -44,25 +46,27 @@ public class TripPlanningService {
     }
 
     @Transactional(readOnly = true)
-    public List<Place> listSavedPlaces(String profileKey) {
+    public List<SavedPlaceResponse> listSavedPlaces(String profileKey) {
         return savedPlaceRepository.findByProfileKeyOrderBySavedAtDesc(profileKey).stream()
-                .map(SavedPlace::getPlace)
+                .map(savedPlace -> SavedPlaceResponse.from(savedPlace.getPlace()))
                 .toList();
     }
 
     @Transactional
-    public TripPlan createPlan(String profileKey, String title, String notes, List<UUID> placeIds) {
+    public TripPlanResponse createPlan(String profileKey, String title, String notes, List<UUID> placeIds) {
         TripPlan plan = new TripPlan(profileKey, title, notes, Instant.now());
         int order = 1;
         for (UUID placeId : placeIds) {
             Place place = placeCatalogService.getPlace(placeId);
             plan.getStops().add(new TripStop(plan, place, order++, 90));
         }
-        return tripPlanRepository.save(plan);
+        return TripPlanResponse.from(tripPlanRepository.saveAndFlush(plan));
     }
 
     @Transactional(readOnly = true)
-    public List<TripPlan> listPlans(String profileKey) {
-        return tripPlanRepository.findByProfileKeyOrderByCreatedAtDesc(profileKey);
+    public List<TripPlanResponse> listPlans(String profileKey) {
+        return tripPlanRepository.findByProfileKeyOrderByCreatedAtDesc(profileKey).stream()
+                .map(TripPlanResponse::from)
+                .toList();
     }
 }

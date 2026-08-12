@@ -28,10 +28,7 @@ public class SavedController {
 
     @GetMapping
     public List<SavedPlaceResponse> listSavedPlaces(@RequestHeader(name = "X-Profile-Key", required = false) String profileKey) {
-        String effectiveProfileKey = profileKey == null || profileKey.isBlank() ? DEMO_PROFILE : profileKey;
-        return tripPlanningService.listSavedPlaces(effectiveProfileKey).stream()
-                .map(SavedPlaceResponse::from)
-                .toList();
+        return tripPlanningService.listSavedPlaces(profileKey == null || profileKey.isBlank() ? DEMO_PROFILE : profileKey);
     }
 
     @PutMapping("/{placeId}")
