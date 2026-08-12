@@ -16,6 +16,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
+import org.hamcrest.Matchers;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.MOCK)
 @ActiveProfiles("test")
@@ -36,6 +37,10 @@ class CatalogApiTests {
         mockMvc.perform(get("/api/v1/places"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].name").value("Docklands Museum"));
+
+        mockMvc.perform(get("/api/v1/places"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(Matchers.greaterThanOrEqualTo(40)));
 
         mockMvc.perform(put("/api/v1/saved/{placeId}", "11111111-1111-1111-1111-111111111111")
                         .header("X-Profile-Key", "demo"))
