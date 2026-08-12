@@ -1,0 +1,34 @@
+{
+  "metadata": {
+    "commit": "1f514267bbd020fac58cb84119dbe38604b7c778",
+    "date": "2026-08-12T21:10:10.737Z",
+    "machine": {
+      "platform": "darwin",
+      "arch": "arm64",
+      "hostname": "Sushils-MacBook-Air.local",
+      "cpuModel": "Apple M3",
+      "cpuCount": 8,
+      "memoryGb": 16
+    },
+    "nodeVersion": "v26.7.0",
+    "javaVersion": "Java version: 26.0.2, vendor: Homebrew, runtime: /opt/homebrew/Cellar/openjdk/26.0.2/libexec/openjdk.jdk/Contents/Home",
+    "angularVersion": "^22.1.0",
+    "databaseMode": "postgresql",
+    "datasetSize": 48
+  },
+  "benchmark": {
+    "requestCount": 20,
+    "concurrency": 2,
+    "durationMs": 7624.81875,
+    "throughputRps": 2.623013169985188,
+    "errorRate": 0,
+    "successRate": 1,
+    "p50Ms": 670.153458,
+    "p95Ms": 1014.2260830000001,
+    "p99Ms": 1056.470666,
+    "statuses": {
+      "200": 20
+    },
+    "errors": []
+  }
+}
