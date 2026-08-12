@@ -70,4 +70,10 @@ class CatalogApiTests {
                         .header("X-Profile-Key", "demo"))
                 .andExpect(status().isNoContent());
     }
+
+    @Test
+    void unknownPlacesReturn404() throws Exception {
+        mockMvc.perform(get("/api/v1/places/{placeId}", "00000000-0000-0000-0000-000000000000"))
+                .andExpect(status().isNotFound());
+    }
 }
