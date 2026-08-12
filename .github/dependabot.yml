@@ -1,10 +1,16 @@
 version: 2
 updates:
-  - package-ecosystem: npm
-    directory: /frontend
+  - package-ecosystem: "npm"
+    directory: "/frontend"
     schedule:
-      interval: weekly
-  - package-ecosystem: maven
-    directory: /backend
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    ignore:
+      - dependency-name: "typescript"
+        update-types:
+          - "version-update:semver-major"
+
+  - package-ecosystem: "maven"
+    directory: "/backend"
     schedule:
-      interval: weekly
+      interval: "weekly"
