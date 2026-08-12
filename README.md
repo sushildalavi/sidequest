@@ -1,16 +1,24 @@
 # Sidequest
 
-Sidequest is a local discovery and planning platform built as a full-stack monorepo.
+Sidequest is a local discovery and trip-planning app built as a Spring Boot backend and Angular frontend in one repository.
 
-## What lives here
+## Quick start
 
-- `backend/` - Spring Boot API and background workers
-- `frontend/` - Angular web app
-- `contracts/` - API and event contracts
-- `docs/` - architecture notes and runbooks
-- `infra/` - local and cloud deployment assets
-- `scripts/` - helper scripts for development and verification
+- `npm run backend:run` starts the API on `http://localhost:8080`
+- `npm run frontend:serve` starts the UI on `http://localhost:4200`
+- `npm run check` runs the backend and frontend test suites
 
-## Current status
+## Repository layout
 
-The repository is being built in small, reviewable commits on `main`.
+- `backend/` Spring Boot API, persistence, and tests
+- `frontend/` Angular dashboard and browser-facing tests
+- `contracts/` API definitions
+- `docs/` architecture notes and runbooks
+- `infra/` local service definitions
+- `scripts/` helper scripts
+
+## Notes
+
+- The backend starts with seeded place data.
+- The frontend talks to the local backend directly.
+- All commits are made on `main`.
