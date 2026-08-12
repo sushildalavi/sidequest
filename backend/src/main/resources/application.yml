@@ -21,6 +21,10 @@ openai:
   api-key: ${OPENAI_API_KEY:}
   model: ${OPENAI_MODEL:gpt-4o-mini}
 
+google:
+  places:
+    api-key: ${GOOGLE_PLACES_API_KEY:}
+
 server:
   port: 8080
 

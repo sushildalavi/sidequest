@@ -93,6 +93,7 @@ Common settings:
 
 - `OPENAI_API_KEY`
 - `OPENAI_MODEL` — defaults to `gpt-4o-mini`
+- `GOOGLE_PLACES_API_KEY` — used for place imagery via Google Places Photos
 - `SPRING_DATASOURCE_URL`
 - `SPRING_DATASOURCE_USERNAME`
 - `SPRING_DATASOURCE_PASSWORD`
@@ -104,6 +105,7 @@ Core endpoints:
 - `GET /api/v1/health`
 - `GET /api/v1/places`
 - `GET /api/v1/places/{placeId}`
+- `GET /api/v1/places/{placeId}/photo`
 - `GET /api/v1/saved`
 - `PUT /api/v1/saved/{placeId}`
 - `DELETE /api/v1/saved/{placeId}`
