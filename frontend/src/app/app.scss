@@ -329,6 +329,37 @@ textarea:focus {
   border: 1px solid color-mix(in srgb, var(--border) 72%, transparent);
 }
 
+.place-card__media,
+.detail-hero {
+  overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.place-card__media {
+  margin-bottom: 14px;
+}
+
+.place-card__media img,
+.detail-hero img {
+  display: block;
+  width: 100%;
+  object-fit: cover;
+}
+
+.place-card__media img {
+  aspect-ratio: 16 / 9;
+}
+
+.detail-hero {
+  margin-bottom: 16px;
+}
+
+.detail-hero img {
+  aspect-ratio: 16 / 10;
+}
+
 .cards__empty {
   display: grid;
   place-items: center;

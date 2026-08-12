@@ -121,15 +121,6 @@ The startup seed keeps the app feeling alive on first load.
 - 8 saved demo places
 - 5 demo trip plans
 
-## Repository layout
-
-- `backend/` Spring Boot API, persistence, demo seeding, and tests
-- `frontend/` Angular UI, Leaflet map, and browser tests
-- `contracts/` API contract
-- `docs/` architecture, API, and runbook notes
-- `infra/` local service definitions
-- `scripts/` helper scripts
-
 ## Quality bar
 
 The project is meant to stay easy to trust:
