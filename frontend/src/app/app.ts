@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 
 import { SidequestApiService } from './sidequest-api.service';
-import { Place, PlaceCategory, TripPlan } from './sidequest-api.types';
+import { Place, PlaceCategory, Recommendation, TripPlan } from './sidequest-api.types';
 
 type FilterCategory = PlaceCategory | 'ALL';
 
@@ -37,6 +37,7 @@ export class App {
   readonly places = signal<Place[]>([]);
   readonly savedPlaces = signal<Place[]>([]);
   readonly plans = signal<TripPlan[]>([]);
+  readonly recommendations = signal<Recommendation[]>([]);
   readonly activePlaceId = signal<string | null>(null);
   readonly selectedPlanIds = signal<string[]>([]);
   readonly planTitle = signal('Saturday orbit');
@@ -189,15 +190,17 @@ export class App {
     this.loading.set(true);
     this.error.set(null);
     try {
-      const [places, savedPlaces, plans] = await Promise.all([
+      const [places, savedPlaces, plans, recommendations] = await Promise.all([
         firstValueFrom(this.api.listPlaces(request.query, request.category, request.openNowOnly)),
         firstValueFrom(this.api.listSavedPlaces()),
-        firstValueFrom(this.api.listPlans())
+        firstValueFrom(this.api.listPlans()),
+        firstValueFrom(this.api.listRecommendations(request.query, request.category, request.openNowOnly))
       ]);
 
       this.places.set(places);
       this.savedPlaces.set(savedPlaces);
       this.plans.set(plans);
+      this.recommendations.set(recommendations);
 
       const activePlace = this.activePlaceId();
       const nextActive =

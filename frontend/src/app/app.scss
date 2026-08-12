@@ -405,7 +405,8 @@ textarea:focus {
 }
 
 .cards,
-.plan-list {
+.plan-list,
+.recommendation-list {
   display: grid;
   gap: 14px;
 }
@@ -556,6 +557,64 @@ textarea:focus {
 .plan-card h3 {
   font-size: 1.02rem;
   margin-bottom: 8px;
+}
+
+.recommendation-card {
+  text-align: left;
+  width: 100%;
+  padding: 16px;
+  border-radius: 18px;
+  border: 1px solid color-mix(in srgb, var(--border) 72%, transparent);
+  background: rgba(255, 255, 255, 0.04);
+  color: inherit;
+  cursor: pointer;
+  transition:
+    transform 180ms ease,
+    border-color 180ms ease,
+    background 180ms ease;
+}
+
+.recommendation-card:hover {
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  background: color-mix(in srgb, var(--accent) 10%, rgba(255, 255, 255, 0.04));
+}
+
+.recommendation-card__top,
+.recommendation-card__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.recommendation-card__top p {
+  color: var(--muted);
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.recommendation-card__top h3 {
+  margin-top: 4px;
+}
+
+.recommendation-card > p {
+  margin: 12px 0 14px;
+  color: var(--muted-strong);
+  line-height: 1.55;
+}
+
+.recommendation-card__meta {
+  color: var(--muted);
+  font-size: 0.88rem;
+  flex-wrap: wrap;
+}
+
+.recommendation-card__meta span {
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
 }
 
 @media (max-width: 1080px) {

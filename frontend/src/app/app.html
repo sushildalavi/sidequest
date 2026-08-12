@@ -245,6 +245,43 @@
       <article class="panel">
         <div class="panel__heading">
           <div>
+            <p class="panel__eyebrow">Recommendations</p>
+            <h2>Best matches from the current filters.</h2>
+          </div>
+          <span>{{ recommendations().length }} picks</span>
+        </div>
+
+        @if (recommendations().length === 0) {
+          <div class="cards__empty">No recommendations yet. Try changing the search or category filters.</div>
+        } @else {
+          <div class="recommendation-list">
+            @for (recommendation of recommendations(); track recommendation.placeId) {
+              <button
+                type="button"
+                class="recommendation-card"
+                (click)="activePlaceId.set(recommendation.placeId)"
+              >
+                <div class="recommendation-card__top">
+                  <div>
+                    <p>{{ recommendation.place.category }}</p>
+                    <h3>{{ recommendation.place.name }}</h3>
+                  </div>
+                  <span>{{ recommendation.score | number : '1.0-1' }}</span>
+                </div>
+                <p>{{ recommendation.reason }}</p>
+                <div class="recommendation-card__meta">
+                  <span>{{ recommendation.place.neighborhood }}</span>
+                  <span>{{ recommendation.place.openNow ? 'Open now' : 'Closed' }}</span>
+                </div>
+              </button>
+            }
+          </div>
+        }
+      </article>
+
+      <article class="panel">
+        <div class="panel__heading">
+          <div>
             <p class="panel__eyebrow">Recent plans</p>
             <h2>What you have already built.</h2>
           </div>

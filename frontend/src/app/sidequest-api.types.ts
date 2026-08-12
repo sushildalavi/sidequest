@@ -46,3 +46,10 @@ export interface CreatePlanRequest {
   notes?: string;
   placeIds: string[];
 }
+
+export interface Recommendation {
+  placeId: string;
+  reason: string;
+  score: number;
+  place: Place;
+}
