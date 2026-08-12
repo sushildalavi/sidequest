@@ -123,6 +123,10 @@
                 [class.is-active]="activePlaceId() === place.id"
                 (click)="focusPlace(place)"
               >
+                <div class="place-card__media">
+                  <img [src]="placePhotoUrl(place)" [alt]="place.name + ' photo'" loading="lazy" referrerpolicy="no-referrer" />
+                </div>
+
                 <div class="place-card__top">
                   <div>
                     <p>{{ place.category }}</p>
@@ -171,6 +175,10 @@
             <p class="panel__eyebrow">Focused place</p>
             <h2>{{ place.name }}</h2>
           </div>
+        </div>
+
+        <div class="detail-hero">
+          <img [src]="placePhotoUrl(place)" [alt]="place.name + ' photo'" referrerpolicy="no-referrer" />
         </div>
 
         <p class="detail-copy">{{ place.description }}</p>
