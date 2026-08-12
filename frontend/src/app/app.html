@@ -254,6 +254,15 @@
           <div class="recommendation-list">
             @for (recommendation of recommendations(); track recommendation.placeId) {
               <button type="button" class="recommendation-card" (click)="focusPlace(recommendation.place)">
+                <div class="recommendation-card__media">
+                  <img
+                    [src]="placePhotoUrl(recommendation.place, 800)"
+                    [alt]="recommendation.place.name + ' photo'"
+                    loading="lazy"
+                    referrerpolicy="no-referrer"
+                  />
+                </div>
+
                 <div class="recommendation-card__top">
                   <div>
                     <p>{{ recommendation.place.category }}</p>

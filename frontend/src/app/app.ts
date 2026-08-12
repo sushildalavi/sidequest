@@ -117,11 +117,6 @@ export class App implements AfterViewInit, OnDestroy {
     return 'Centered on the place dataset';
   });
 
-  readonly photoQuery = (place: Place): string =>
-    `https://source.unsplash.com/featured/1200x800/?${encodeURIComponent(
-      `${place.category.toLowerCase().replace(/_/g, ' ')} ${place.neighborhood} ${place.name}`
-    )}&sig=${encodeURIComponent(place.slug)}`;
-
   constructor() {
     effect(() => {
       const request = {
@@ -290,8 +285,8 @@ export class App implements AfterViewInit, OnDestroy {
     return place.id;
   }
 
-  placePhotoUrl(place: Place): string {
-    return this.photoQuery(place);
+  placePhotoUrl(place: Place, maxWidthPx = 1200): string {
+    return `/api/v1/places/${place.id}/photo?maxWidthPx=${Math.max(320, Math.min(maxWidthPx, 1600))}`;
   }
 
   isSelected(place: Place): boolean {
