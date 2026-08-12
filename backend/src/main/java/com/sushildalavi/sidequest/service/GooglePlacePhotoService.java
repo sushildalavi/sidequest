@@ -6,11 +6,14 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sushildalavi.sidequest.domain.Place;
+import io.micrometer.core.instrument.MeterRegistry;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -23,9 +26,15 @@ public class GooglePlacePhotoService {
     private final String apiKey;
     private final HttpClient httpClient;
     private final ObjectMapper objectMapper = new ObjectMapper();
+    private final MeterRegistry meterRegistry;
+    private final Map<String, CacheEntry> photoCache = new ConcurrentHashMap<>();
+    private static final Duration CACHE_TTL = Duration.ofMinutes(15);
 
-    public GooglePlacePhotoService(@org.springframework.beans.factory.annotation.Value("${google.places.api-key:}") String apiKey) {
+    public GooglePlacePhotoService(
+            @org.springframework.beans.factory.annotation.Value("${google.places.api-key:}") String apiKey,
+            MeterRegistry meterRegistry) {
         this.apiKey = apiKey == null ? "" : apiKey.trim();
+        this.meterRegistry = meterRegistry;
         this.httpClient = HttpClient.newBuilder()
                 .connectTimeout(REQUEST_TIMEOUT)
                 .followRedirects(HttpClient.Redirect.NORMAL)
@@ -33,7 +42,17 @@ public class GooglePlacePhotoService {
     }
 
     public URI resolvePhotoUri(Place place, int maxWidthPx) {
-        return fetchPhotoUri(place, maxWidthPx).orElse(UNSPLASH_FALLBACK_URI);
+        String cacheKey = place.getId() + ":" + maxWidthPx;
+        CacheEntry cached = photoCache.get(cacheKey);
+        if (cached != null && !cached.isExpired()) {
+            meterRegistry.counter("sidequest.photo.cache.hit").increment();
+            return cached.uri();
+        }
+        meterRegistry.counter("sidequest.photo.cache.miss").increment();
+
+        URI resolved = fetchPhotoUri(place, maxWidthPx).orElse(UNSPLASH_FALLBACK_URI);
+        photoCache.put(cacheKey, new CacheEntry(resolved));
+        return resolved;
     }
 
     private java.util.Optional<URI> fetchPhotoUri(Place place, int maxWidthPx) {
@@ -108,5 +127,15 @@ public class GooglePlacePhotoService {
     private String buildTextQuery(Place place) {
         String category = place.getCategory().name().toLowerCase().replace('_', ' ');
         return "%s %s %s".formatted(place.getName(), place.getNeighborhood(), category);
+    }
+
+    private record CacheEntry(URI uri, Instant createdAt) {
+        private CacheEntry(URI uri) {
+            this(uri, Instant.now());
+        }
+
+        private boolean isExpired() {
+            return Instant.now().isAfter(createdAt.plus(CACHE_TTL));
+        }
     }
 }

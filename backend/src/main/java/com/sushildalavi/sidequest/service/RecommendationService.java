@@ -7,12 +7,14 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -22,45 +24,79 @@ import com.sushildalavi.sidequest.api.dto.RecommendationResponse;
 import com.sushildalavi.sidequest.domain.Place;
 import com.sushildalavi.sidequest.domain.PlaceCategory;
 import org.springframework.beans.factory.annotation.Value;
+import io.micrometer.core.instrument.MeterRegistry;
 import org.springframework.stereotype.Service;
 
 @Service
 public class RecommendationService {
-
-    private static final URI OPENAI_RESPONSES_URI = URI.create("https://api.openai.com/v1/responses");
 
     private final PlaceCatalogService placeCatalogService;
     private final ObjectMapper objectMapper = new ObjectMapper();
     private final HttpClient httpClient;
     private final String openAiApiKey;
     private final String model;
+    private final URI openAiResponsesUri;
+    private final Duration requestTimeout;
+    private final MeterRegistry meterRegistry;
+    private final Map<String, CacheEntry> recommendationCache = new ConcurrentHashMap<>();
+    private final Map<String, Object> cacheLocks = new ConcurrentHashMap<>();
+    private static final Duration CACHE_TTL = Duration.ofMinutes(10);
 
     public RecommendationService(
             PlaceCatalogService placeCatalogService,
             @Value("${openai.api-key:}") String openAiApiKey,
-            @Value("${openai.model:gpt-4o-mini}") String model) {
+            @Value("${openai.model:gpt-4o-mini}") String model,
+            @Value("${openai.base-url:https://api.openai.com/v1}") String baseUrl,
+            @Value("${openai.request-timeout-ms:30000}") long requestTimeoutMs,
+            MeterRegistry meterRegistry) {
         this.placeCatalogService = placeCatalogService;
         this.httpClient = HttpClient.newBuilder()
                 .connectTimeout(Duration.ofSeconds(10))
                 .build();
         this.openAiApiKey = openAiApiKey;
         this.model = model;
+        this.openAiResponsesUri = URI.create(baseUrl.endsWith("/responses") ? baseUrl : baseUrl + "/responses");
+        this.requestTimeout = Duration.ofMillis(Math.max(50, requestTimeoutMs));
+        this.meterRegistry = meterRegistry;
     }
 
     public List<RecommendationResponse> recommend(String query, PlaceCategory category, boolean openNowOnly, int limit) {
-        List<Place> candidates = placeCatalogService.listPlaces(query, category, openNowOnly);
-        if (candidates.isEmpty()) {
-            return List.of();
+        String cacheKey = buildCacheKey(query, category, openNowOnly, limit);
+        CacheEntry cached = recommendationCache.get(cacheKey);
+        if (cached != null && !cached.isExpired()) {
+            increment("sidequest.recommendation.cache.hit");
+            return cached.value();
         }
 
-        if (openAiApiKey == null || openAiApiKey.isBlank()) {
-            return fallbackRecommendations(candidates, limit, "OpenAI API key is not configured yet.");
-        }
+        synchronized (cacheLocks.computeIfAbsent(cacheKey, ignored -> new Object())) {
+            cached = recommendationCache.get(cacheKey);
+            if (cached != null && !cached.isExpired()) {
+                increment("sidequest.recommendation.cache.hit");
+                return cached.value();
+            }
 
-        try {
-            return callOpenAi(query, category, openNowOnly, candidates, limit);
-        } catch (Exception exception) {
-            return fallbackRecommendations(candidates, limit, "Using a local fallback because the model call failed.");
+            increment("sidequest.recommendation.cache.miss");
+
+            List<Place> candidates = placeCatalogService.listPlaces(query, category, openNowOnly);
+            if (candidates.isEmpty()) {
+                return List.of();
+            }
+
+            List<RecommendationResponse> result;
+            if (openAiApiKey == null || openAiApiKey.isBlank()) {
+                increment("sidequest.recommendation.fallback.missing-key");
+                result = fallbackRecommendations(candidates, limit, "OpenAI API key is not configured yet.");
+            } else {
+                try {
+                    result = callOpenAi(query, category, openNowOnly, candidates, limit);
+                } catch (Exception exception) {
+                    increment("sidequest.recommendation.fallback.model-failure");
+                    result = fallbackRecommendations(candidates, limit, "Using a local fallback because the model call failed.");
+                }
+            }
+
+            recommendationCache.put(cacheKey, new CacheEntry(List.copyOf(result)));
+            return result;
         }
     }
 
@@ -76,8 +112,8 @@ public class RecommendationService {
         requestBody.put("input", buildPrompt(query, category, openNowOnly, candidates, limit));
         requestBody.set("text", buildTextFormat());
 
-        HttpRequest request = HttpRequest.newBuilder(OPENAI_RESPONSES_URI)
-                .timeout(Duration.ofSeconds(30))
+        HttpRequest request = HttpRequest.newBuilder(openAiResponsesUri)
+                .timeout(requestTimeout)
                 .header("Authorization", "Bearer " + openAiApiKey)
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(objectMapper.writeValueAsString(requestBody), StandardCharsets.UTF_8))
@@ -224,5 +260,27 @@ public class RecommendationService {
         candidate.put("priceTier", place.getPriceTier());
         candidate.put("openNow", place.isOpenNow());
         return candidate;
+    }
+
+    private String buildCacheKey(String query, PlaceCategory category, boolean openNowOnly, int limit) {
+        return String.join("|",
+                query == null ? "" : query.trim().toLowerCase(Locale.ROOT),
+                category == null ? "ALL" : category.name(),
+                Boolean.toString(openNowOnly),
+                Integer.toString(limit));
+    }
+
+    private record CacheEntry(List<RecommendationResponse> value, Instant createdAt) {
+        private CacheEntry(List<RecommendationResponse> value) {
+            this(value, Instant.now());
+        }
+
+        private boolean isExpired() {
+            return Instant.now().isAfter(createdAt.plus(CACHE_TTL));
+        }
+    }
+
+    private void increment(String meterName) {
+        meterRegistry.counter(meterName).increment();
     }
 }

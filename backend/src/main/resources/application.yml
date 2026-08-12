@@ -20,10 +20,20 @@ spring:
 openai:
   api-key: ${OPENAI_API_KEY:}
   model: ${OPENAI_MODEL:gpt-4o-mini}
+  base-url: ${OPENAI_BASE_URL:https://api.openai.com/v1}
+  request-timeout-ms: ${OPENAI_REQUEST_TIMEOUT_MS:30000}
 
 google:
   places:
     api-key: ${GOOGLE_PLACES_API_KEY:}
+
+sidequest:
+  spatial:
+    enabled: ${SIDEQUEST_SPATIAL_ENABLED:false}
+    table-name: ${SIDEQUEST_SPATIAL_TABLE:places}
+    postgis-setup: ${SIDEQUEST_SPATIAL_POSTGIS_SETUP:false}
+  benchmark:
+    dataset-size: ${SIDEQUEST_BENCHMARK_DATASET_SIZE:0}
 
 server:
   port: 8080

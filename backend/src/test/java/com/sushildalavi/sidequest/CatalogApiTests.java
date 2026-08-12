@@ -81,4 +81,25 @@ class CatalogApiTests {
         mockMvc.perform(get("/api/v1/places/{placeId}", "00000000-0000-0000-0000-000000000000"))
                 .andExpect(status().isNotFound());
     }
+
+    @Test
+    void radiusAndViewportQueriesWorkInFallbackMode() throws Exception {
+        mockMvc.perform(get("/api/v1/places")
+                        .param("q", "brew")
+                        .param("latitude", "37.7612")
+                        .param("longitude", "-122.4219")
+                        .param("radiusKm", "1.5")
+                        .param("limit", "3"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].name").value("Mission Brew Lab"));
+
+        mockMvc.perform(get("/api/v1/places")
+                        .param("northLatitude", "37.8000")
+                        .param("southLatitude", "37.7500")
+                        .param("eastLongitude", "-122.3900")
+                        .param("westLongitude", "-122.4400")
+                        .param("limit", "3"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].name").value("Docklands Museum"));
+    }
 }
