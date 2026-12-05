@@ -38,7 +38,7 @@ This report is generated from the reproducible benchmark JSON files in `benchmar
 | Warm cache | 20 | 1 | 1.02 ms | 1.41 ms | 1.90 ms | 911.56 rps | 100% | `benchmarks/results/recommendations-openai-warm.json` |
 | Unique queries | 5 | 1 | 5.75 ms | 12.73 ms | 12.73 ms | 146.03 rps | 0% | `benchmarks/results/recommendations-openai-unique.json` |
 
-The 5-request and 20-request OpenAI samples are useful as engineering evidence, but they are not strong enough to turn into broad p95 claims. The earlier 3-request OpenAI sample is explicitly not resume-safe for p95 improvement claims.
+The 5-request and 20-request OpenAI samples are useful as engineering evidence, but they are not strong enough to turn into broad p95 claims. The earlier 3-request OpenAI sample is too small to support any p95 improvement claim.
 
 ## PostGIS spatial retrieval
 
